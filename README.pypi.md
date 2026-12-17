@@ -13,6 +13,7 @@
 **Catch blocked `OAI-SearchBot` rules, stripped JSON-LD, and AI crawler regressions in CI/CD, Claude Code, and Cursor — before they hit production.**
 
 [![CI](https://github.com/emirflux/ornitorank/actions/workflows/ci.yml/badge.svg)](https://github.com/emirflux/ornitorank/actions/workflows/ci.yml)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-AI%20Search%20CI%20Gate-6d38f5?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ornitorank-ai-search-ci-gate)
 [![PyPI](https://img.shields.io/pypi/v/ornitorank?color=6d38f5)](https://pypi.org/project/ornitorank/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6d38f5.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
