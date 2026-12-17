@@ -175,6 +175,31 @@ steps:
 
 </details>
 
+### Built an App with Cursor / Claude Code? Fix AI Search in 1 Prompt
+
+If you vibe-coded your app and want ChatGPT, Perplexity, and Claude to recommend it cleanly, install `ornitorank` and drop this 1 prompt into Cursor, Claude Code, or Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "ornitorank": {
+      "command": "ornito-mcp"
+    }
+  }
+}
+```
+
+> **Copy-paste prompt:**  
+> `Use ornito-mcp to audit https://my-app.com, explain every point deduction, compile zero-hallucination JSON-LD and robots.txt fixes for my framework, and add an OrnitoRank --fail-under 80 GitHub Action.`
+
+### Add Your Verified AI Search Badge to Your README
+
+Once your site reaches **90–100/100**, embed your live verifiable scorecard badge in your `README.md`:
+
+```markdown
+[![AI Search Readiness](https://ornitorank.me/api/badge/yourdomain.com)](https://ornitorank.me/brand/yourdomain.com)
+```
+
 <details>
 <summary><strong>1. Compile Zero-Hallucination Catalog & Framework Fixes (Next.js, Shopify, WordPress, ikas)</strong></summary>
 
@@ -343,7 +368,7 @@ ornitorank/
 - [x] 10,500-domain empirical benchmark & public searchable index at [ornitorank.me](https://ornitorank.me)
 - [x] Automated GitHub Pull Request regression comment tables (`v0.2.1`)
 - [ ] Competitor page-type gap diagnostics (`/vs/`, `/integrations/`, case-study coverage)
-- [x] PyPI + Glama.ai ecosystem publishing (`v0.2.0` live)
+- [x] Official MCP Registry (`io.github.emirflux/ornitorank`) + PyPI + Glama.ai ecosystem publishing (`v0.2.0` live)
 
 ---
 
