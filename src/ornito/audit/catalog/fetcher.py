@@ -6,7 +6,7 @@ import re
 import time
 from dataclasses import dataclass
 from urllib import robotparser
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import httpx
 
@@ -190,6 +190,8 @@ class Fetcher:
         except ImportError:
             return Result(clean_url, error="playwright_unavailable")
 
+        ssrf_error: list[SSRFError | None] = [None]
+
         def _handle_route(route) -> None:
             if route.request.resource_type in ("image", "media", "font"):
                 route.abort()
@@ -200,10 +202,29 @@ class Fetcher:
                     allow_private=self.allow_private,
                     resolve_dns=self.resolve_dns,
                 )
-            except SSRFError:
+            except SSRFError as exc:
+                ssrf_error[0] = exc
                 route.abort()
                 return
-            route.continue_()
+            try:
+                resp = route.fetch(max_redirects=0)
+            except Exception:
+                route.abort()
+                return
+            if resp.status in (301, 302, 303, 307, 308):
+                loc = resp.headers.get("location")
+                if loc:
+                    try:
+                        validate_public_url(
+                            urljoin(route.request.url, loc.strip()),
+                            allow_private=self.allow_private,
+                            resolve_dns=self.resolve_dns,
+                        )
+                    except SSRFError as exc:
+                        ssrf_error[0] = exc
+                        route.abort()
+                        return
+            route.fulfill(response=resp)
 
         try:
             with sync_playwright() as pw:
@@ -213,6 +234,8 @@ class Fetcher:
                     page = context.new_page()
                     page.route("**/*", _handle_route)
                     resp = page.goto(clean_url, wait_until="networkidle", timeout=t_ms)
+                    if ssrf_error[0] is not None:
+                        raise ssrf_error[0]
                     status_code = resp.status if resp else 200
                     final_u = page.url or clean_url
                     validate_public_url(
@@ -224,6 +247,8 @@ class Fetcher:
         except SSRFError:
             raise
         except Exception as exc:
+            if ssrf_error[0] is not None:
+                raise ssrf_error[0]
             msg = str(exc).lower()
             if "timeout" in msg:
                 return Result(clean_url, error="timeout")

@@ -20,10 +20,10 @@
 [![Release v0.2.2](https://img.shields.io/badge/Release-v0.2.2-0f0d24.svg)](https://github.com/emirflux/ornitorank/releases)
 [![MCP 9 Tools](https://img.shields.io/badge/MCP-9%20Tools%20(stdio)-10B981.svg)](server.json)
 [![Glama MCP](https://glama.ai/mcp/servers/emirflux/ornitorank/badge)](https://glama.ai/mcp/servers/emirflux/ornitorank)
-[![10.5K Benchmark](https://img.shields.io/badge/Audited-10%2C500%20Domains-0284c7.svg)](benchmarks/state-of-ai-search-2026/REPORT.md)
+[![10.3K Benchmark](https://img.shields.io/badge/Audited-10%2C344%20Domains-0284c7.svg)](benchmarks/state-of-ai-search-2026/REPORT.md)
 [![OrnitoRank Score](https://ornitorank.me/api/badge/ornitorank.me)](https://ornitorank.me/brand/ornitorank.me)
 
-[Demo](#-product-demo) · [Who Is It For](#-who-is-ornitorank-for) · [Why OrnitoRank](#-why-ornitorank) · [Architecture](#-architecture) · [10.5K Benchmark](#-state-of-ai-search-readiness-2026-10500-brand-benchmark) · [Quick Start](#-quick-start) · [Proof & Security](#-verifiable-proof-test-suite--mcp-security) · [Roadmap](#-roadmap)
+[Demo](#-product-demo) · [Who Is It For](#-who-is-ornitorank-for) · [Why OrnitoRank](#-why-ornitorank) · [Architecture](#-architecture) · [10.3K Benchmark](#-state-of-ai-search-readiness-2026-10344-brand-benchmark) · [Quick Start](#-quick-start) · [Proof & Security](#-verifiable-proof-test-suite--mcp-security) · [Roadmap](#-roadmap)
 
 <br />
 
@@ -33,7 +33,7 @@
 
 <p>
   <sub>
-    Live 60-second domain diagnostics &amp; 10,500-brand AI readiness index at
+    Live 60-second domain diagnostics &amp; 10,344-brand AI readiness index at
     <a href="https://ornitorank.me"><strong>ornitorank.me</strong></a>
     · <a href="https://ornitorank.me/ornitorank-hero.mp4">Open full 1080p MP4</a>
   </sub>
@@ -96,20 +96,20 @@ OrnitoRank separates deterministic technical extraction from probabilistic LLM v
 
 ---
 
-## State of AI Search Readiness 2026 (10,500-Brand Benchmark)
+## State of AI Search Readiness 2026 (10,344-Brand Benchmark)
 
-Using `ornito benchmark`, we audited **10,500 public domains** across 7 cohorts (`4,590` HTTP 200 reachable, `1,287` WAF-blocked, `216` disallowed by `robots.txt`, `4,407` timeouts/network errors). Every dataset record in `benchmarks/` is reproducible and excludes WAF blocks from mean readiness scores.
+Using `ornito benchmark`, we audited **10,344 public domains** across 7 cohorts (`4,573` HTTP 200 reachable, `1,279` WAF-blocked, `215` disallowed by `robots.txt`, `4,277` timeouts/network errors; explicit NSFW/adult domains excluded). Every dataset record in `benchmarks/` is reproducible and excludes WAF blocks from mean readiness scores.
 
-### Key Empirical Findings (`4,590` Reachable Domains)
+### Key Empirical Findings (`4,573` Reachable Domains)
 
 - **Overall Readiness:** Mean reachable score is **84.7 / 100** (median **82.0 / 100**).
-- **The Entity JSON-LD Gap:** **53.1% (`2,437 / 4,590`)** of reachable websites still lack core **Entity JSON-LD** (`Organization`, `SoftwareApplication`, or `Product`).
-- **`/llms.txt` Adoption:** **11.7%** overall across non-disallowed probes — led sharply by **E-Commerce (`75.2%`)** and **SaaS (`74.7%`)** compared to mainstream Global Web (**`18.8%`** of reachable sites).
-- **Agentic Commerce (`/.well-known/ucp`):** Only **1.1%** global adoption across audited domains — a massive greenfield before AI shopping agents standardize catalog discovery.
-- **Accidental AI Search Blocking:** **264 reachable sites (`5.2%`)** actively block live AI search bots (`OAI-SearchBot`, `PerplexityBot`), while **9.2%** explicitly opt out of model training crawlers (`GPTBot`, `Google-Extended`).
+- **The Entity JSON-LD Gap:** **53.1% (`2,429 / 4,573`)** of reachable domains still lack core **Entity JSON-LD** (`Organization`, `SoftwareApplication`, or `Product`).
+- **`/llms.txt` Adoption (Reachable Denominator `n = 4,573`):** **24.1% (`1,103 / 4,573`)** across HTTP 200 reachable domains — led sharply by **E-Commerce (`75.2%`, `82 / 109`)** and **SaaS (`74.7%`, `112 / 150`)** compared to mainstream Global Web (**`18.8%`**, `773 / 4,108`).
+- **Agentic Commerce (`/.well-known/ucp`):** **2.3% (`105 / 4,573`)** across HTTP 200 reachable domains — a massive greenfield before AI shopping agents standardize catalog discovery.
+- **Accidental AI Search Blocking (`n = 4,573`):** **5.8% (`263 / 4,573`)** of reachable domains actively block live AI search bots (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`), while **12.2% (`558 / 4,573`)** opt out of model training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`).
 
 <details>
-<summary><strong>View Cohort Breakdown Across All 10,500 Audited Domains</strong></summary>
+<summary><strong>View Cohort Breakdown Across All 10,344 Audited Domains</strong></summary>
 
 | Cohort | Audited Domains | HTTP 200 Reachable | Mean Score |
 | :--- | :---: | :---: | :---: |
@@ -119,8 +119,8 @@ Using `ornito benchmark`, we audited **10,500 public domains** across 7 cohorts 
 | **Indie SaaS (`indie_saas`)** | 78 | 72 | **93.2 / 100** |
 | **B2B SaaS (`saas`)** | 158 | 150 | **92.7 / 100** |
 | **E-Commerce (`ecommerce`)** | 139 | 109 | **92.2 / 100** |
-| **Global Web (`global_web`)** | 9,955 | 4,125 | **83.7 / 100** |
-| **Total Benchmark** | **10,500** | **4,590** | **84.7 / 100** |
+| **Global Web (`global_web`)** | 9,799 | 4,108 | **83.7 / 100** |
+| **Total Benchmark** | **10,344** | **4,573** | **84.7 / 100** |
 
 Reproduce the ethical benchmark on your own target list:
 
@@ -397,9 +397,9 @@ pytest -v
 - [x] 6-layer Schema Compilation Gap compiler + framework fixers (`Next.js`, `Shopify`, `WordPress`, `ikas`)
 - [x] Dual Edge telemetry (AI crawler hits + cookie-free human referrals from AI search)
 - [x] 9-tool stdio MCP server + 5 Agent Skills + GitHub Action CI gate (`--fail-under`)
-- [x] 10,500-domain empirical benchmark & public searchable index at [ornitorank.me](https://ornitorank.me)
+- [x] 10,344-domain empirical benchmark & public searchable index at [ornitorank.me](https://ornitorank.me)
 - [x] Automated GitHub Pull Request regression comment tables (`v0.2.1`)
-- [x] Full 10.5K dataset repo parity, SSRF protection (`--allow-private`), MCP security boundary docs & CI `pip-audit` (`v0.2.2`)
+- [x] Full benchmark dataset repo parity (NSFW-filtered, reachable denominators), SSRF protection (`--allow-private`), MCP security boundary docs & CI `pip-audit` (`v0.2.2`)
 - [ ] Competitor page-type gap diagnostics (`/vs/`, `/integrations/`, case-study coverage)
 - [x] Official MCP Registry (`io.github.emirflux/ornitorank`) + PyPI + Glama.ai ecosystem publishing (`v0.2.2`)
 
@@ -417,7 +417,7 @@ Visit **[ornitorank.me](https://ornitorank.me)** (`$0` MIT Open-Source · `$29/m
 
 Contributions, bug reports, and new framework extractors are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md).
 
-If you reference OrnitoRank or the **State of AI Search Readiness 2026 (10,500-Domain Benchmark)** dataset in research, articles, or benchmarks, please cite [CITATION.cff](CITATION.cff).
+If you reference OrnitoRank or the **State of AI Search Readiness 2026 (10,344-Domain Benchmark)** dataset in research, articles, or benchmarks, please cite [CITATION.cff](CITATION.cff).
 
 Released under the **[MIT License](LICENSE)** · Copyright © 2026 OrnitoRank.
 

@@ -18,7 +18,7 @@ _BLOCKED_SUFFIXES = (".local", ".internal", ".localhost", ".arpa", ".home")
 
 
 def is_forbidden_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
-    """Return True if an IPv4 or IPv6 address (including IPv4-mapped IPv6) is non-public."""
+    """Return True if an IPv4 or IPv6 address (including IPv4-mapped IPv6 and CGNAT 100.64.0.0/10) is non-global."""
     mapped = getattr(ip_obj, "ipv4_mapped", None)
     if mapped is not None and is_forbidden_ip(mapped):
         return True
@@ -29,6 +29,7 @@ def is_forbidden_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bo
         or ip_obj.is_multicast
         or ip_obj.is_reserved
         or ip_obj.is_unspecified
+        or not ip_obj.is_global
     )
 
 

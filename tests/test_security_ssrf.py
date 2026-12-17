@@ -22,6 +22,9 @@ from ornito.security import SSRFError, safe_httpx_get, validate_public_url
         "http://169.254.169.254/latest/meta-data/",
         "http://10.0.0.1/",
         "http://192.168.1.50/",
+        "http://100.64.0.1/",
+        "http://100.100.100.200/latest/meta-data/",
+        "http://100.127.255.254/",
         "http://[::1]:8000/",
         "http://[::ffff:127.0.0.1]/",
         "http://internal.local/",
@@ -121,3 +124,42 @@ def test_mcp_audit_url_blocks_loopback() -> None:
     assert resp is not None
     assert resp["result"]["isError"] is True
     assert "non-public ip" in resp["result"]["content"][0]["text"].lower()
+
+
+def test_render_js_blocks_redirect_to_cgnat_metadata(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("playwright.sync_api")
+
+    class _RedirectHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(302)
+            self.send_header("Location", "http://100.100.100.200/latest/meta-data/")
+            self.end_headers()
+
+        def log_message(self, format: str, *args) -> None:  # pragma: no cover
+            return
+
+    server = HTTPServer(("127.0.0.1", 0), _RedirectHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    from ornito.audit.catalog import fetcher as fetcher_mod
+
+    real_validate = validate_public_url
+
+    def _allow_initial_only(url: str, *, allow_private: bool = False, resolve_dns: bool = True) -> str:
+        # Simulate public initial URL hitting our local mock redirect server, while strictly validating every redirect target!
+        if url.startswith(f"http://127.0.0.1:{port}") and "100.100.100.200" not in url:
+            return url
+        return real_validate(url, allow_private=allow_private, resolve_dns=resolve_dns)
+
+    monkeypatch.setattr(fetcher_mod, "validate_public_url", _allow_initial_only)
+
+    f = Fetcher(allow_private=False, resolve_dns=False)
+    try:
+        with pytest.raises(SSRFError, match="100.100.100.200"):
+            f.render_js(f"http://127.0.0.1:{port}/", check_robots=False, timeout_ms=5000)
+    finally:
+        f.close()
+        server.shutdown()
+        server.server_close()
