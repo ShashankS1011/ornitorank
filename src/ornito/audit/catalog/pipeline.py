@@ -62,12 +62,13 @@ def fetch_and_analyze_url(
     *,
     fetcher: Fetcher | None = None,
     check_ucp: bool = False,
+    allow_private: bool = False,
 ) -> dict[str, Any]:
     """Fetch a live PDP URL (with Shopify `/products/{handle}.json` probe and Playwright fallback if needed)
     and return a JSON-serializable intelligence dictionary.
     """
     own_fetcher = fetcher is None
-    f = fetcher or Fetcher()
+    f = fetcher or Fetcher(allow_private=allow_private)
     try:
         res = f.get(url)
         if not res.ok:

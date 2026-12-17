@@ -17,13 +17,13 @@
 [![PyPI](https://img.shields.io/pypi/v/ornitorank?color=6d38f5)](https://pypi.org/project/ornitorank/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6d38f5.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Release v0.2.1](https://img.shields.io/badge/Release-v0.2.1-0f0d24.svg)](https://github.com/emirflux/ornitorank/releases)
+[![Release v0.2.2](https://img.shields.io/badge/Release-v0.2.2-0f0d24.svg)](https://github.com/emirflux/ornitorank/releases)
 [![MCP 9 Tools](https://img.shields.io/badge/MCP-9%20Tools%20(stdio)-10B981.svg)](server.json)
 [![Glama MCP](https://glama.ai/mcp/servers/emirflux/ornitorank/badge)](https://glama.ai/mcp/servers/emirflux/ornitorank)
 [![10.5K Benchmark](https://img.shields.io/badge/Audited-10%2C500%20Domains-0284c7.svg)](benchmarks/state-of-ai-search-2026/REPORT.md)
 [![OrnitoRank Score](https://ornitorank.me/api/badge/ornitorank.me)](https://ornitorank.me/brand/ornitorank.me)
 
-[Demo](#-product-demo) · [Why OrnitoRank](#-why-ornitorank) · [Architecture](#-architecture) · [Capabilities](#-core-capabilities) · [10.5K Benchmark](#-state-of-ai-search-readiness-2026-10500-brand-benchmark) · [Quick Start](#-quick-start) · [Structure](#-repository--package-structure) · [Roadmap](#-roadmap)
+[Demo](#-product-demo) · [Who Is It For](#-who-is-ornitorank-for) · [Why OrnitoRank](#-why-ornitorank) · [Architecture](#-architecture) · [10.5K Benchmark](#-state-of-ai-search-readiness-2026-10500-brand-benchmark) · [Quick Start](#-quick-start) · [Proof & Security](#-verifiable-proof-test-suite--mcp-security) · [Roadmap](#-roadmap)
 
 <br />
 
@@ -40,6 +40,16 @@
 </p>
 
 </div>
+
+---
+
+## Who Is OrnitoRank For?
+
+| Audience | What You Get in Under 60 Seconds |
+| :--- | :--- |
+| **Vibe-Coders & Indie Devs** | Connect the 9-tool MCP (`uvx --from ornitorank ornito-mcp`) in Cursor or Claude Code, compile `Next.js` / `Shopify` / `WordPress` / `ikas` JSON-LD patches without hallucinating missing data, and track real `chatgpt.com` referrals. |
+| **DevOps & Platform Teams** | Enforce deterministic `--fail-under` GEO/crawler CI gates in GitHub Actions with automatic PR scorecards so deploys never ship `noindex` or blocked `OAI-SearchBot` rules. |
+| **SEO / GEO Agencies** | Audit prospects ethically with `ornito prospect`, isolate `OAI-SearchBot` vs. `GPTBot` policies, and export reproducible evidence reports. |
 
 ---
 
@@ -336,8 +346,9 @@ ornitorank/
 │   ├── telemetry/              # AI bot & human referral classifiers + Edge Middleware generators
 │   ├── visibility/             # SOMV, cross-border corridor map & free multi-LLM failover
 │   ├── cli.py                  # Unified `ornito` CLI entrypoint
+│   ├── security.py             # URL/DNS/redirect SSRF guardrails
 │   └── mcp_server.py           # 9-tool stdio MCP server (`ornito-mcp`)
-├── tests/                      # 57 deterministic unit & integration tests (pytest)
+├── tests/                      # Automated unit, SSRF & integration tests (pytest)
 ├── action.yml                  # Reusable GitHub Action CI gate
 ├── server.json                 # Official MCP Registry manifest
 ├── pyproject.toml              # Package metadata & entrypoints
@@ -356,7 +367,27 @@ ornitorank/
 - **No fake ranking guarantees:** AI answers are stochastic; OrnitoRank guarantees deterministic crawler readiness, verified schema compilation, and repeatable citation-gap measurement.
 - **Strict zero-hallucination boundary:** Missing identifiers (`GTIN`, `SKU`, `price`, `reviews`) are flagged as `TRULY_MISSING`—never guessed or synthesized into JSON-LD.
 - **Hard Self-Driving Loop guardrails:** The automated drafter refuses to overwrite `robots.txt` disallow policies, delete live pages, alter analytics tags, or rewrite brand claims without human review.
-- **Polite crawling:** `ornito benchmark` and `ornito audit` identify clearly as `OrnitoBot` and strictly respect `robots.txt`.
+- **Polite crawling & SSRF protection:** `ornito benchmark` and `ornito audit` identify clearly as `OrnitoBot`, strictly respect `robots.txt`, and block private/loopback/link-local IPs across DNS resolution, redirect hops, and Playwright subresources unless `--allow-private` is explicitly passed for local testing. See [SECURITY.md](SECURITY.md) for MCP tool boundaries.
+
+---
+
+## Verifiable Proof, Test Suite & MCP Security
+
+Every engineering claim in this repository is backed by reproducible files in [`tests/`](tests) and CI workflows ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+
+| Claim | How It Is Verified | Test / Code Reference |
+| :--- | :--- | :--- |
+| **Deterministic 100-pt GEO Rubric** | Zero LLM calls or network heuristics in scoring; identical HTML + `robots.txt` inputs always yield byte-identical scores and findings across Python 3.11 / 3.12 CI matrices. | [`tests/test_geo_readiness.py`](tests/test_geo_readiness.py), [`tests/test_unified_audit.py`](tests/test_unified_audit.py) |
+| **Zero-Hallucination JSON-LD Compiler** | Missing product barcodes, SKUs, prices, or reviews are emitted explicitly as `TRULY_MISSING`; GTINs are validated mathematically with check digits via `python-stdnum`. | [`tests/test_catalog_compiler.py`](tests/test_catalog_compiler.py), [`src/ornito/audit/catalog/compiler.py`](src/ornito/audit/catalog/compiler.py) |
+| **SSRF-Safe Fetching & Playwright Fallback** | Blocks non-HTTP(S) schemes, private/loopback/metadata IPs (`127.0.0.1`, `169.254.169.254`, `::ffff:127.0.0.1`), DNS rebinding, HTTP redirect hops, and Playwright subresources unless `--allow-private` is passed explicitly. | [`tests/test_security_ssrf.py`](tests/test_security_ssrf.py), [`src/ornito/security.py`](src/ornito/security.py) |
+| **MCP Server Boundaries (`ornito-mcp`)** | 9 stdio JSON-RPC tools run with SSRF guardrails enabled (`allow_private=False`), zero arbitrary shell execution, and zero phone-home telemetry. | [`tests/test_cli_and_mcp.py`](tests/test_cli_and_mcp.py), [`SECURITY.md`](SECURITY.md) |
+| **Framework Patches & Loop Guardrails** | Verifies multi-file Next.js/Shopify/WP/ikas outputs, cookie-free Edge telemetry classification, `pip check` + `pip-audit` dependency hygiene, and quarantine of destructive loop drafts. | [`tests/test_framework_fixers.py`](tests/test_framework_fixers.py), [`tests/test_telemetry.py`](tests/test_telemetry.py), [`tests/test_loop.py`](tests/test_loop.py) |
+
+Run the full verification suite locally:
+
+```bash
+pytest -v
+```
 
 ---
 
@@ -368,8 +399,9 @@ ornitorank/
 - [x] 9-tool stdio MCP server + 5 Agent Skills + GitHub Action CI gate (`--fail-under`)
 - [x] 10,500-domain empirical benchmark & public searchable index at [ornitorank.me](https://ornitorank.me)
 - [x] Automated GitHub Pull Request regression comment tables (`v0.2.1`)
+- [x] Full 10.5K dataset repo parity, SSRF protection (`--allow-private`), MCP security boundary docs & CI `pip-audit` (`v0.2.2`)
 - [ ] Competitor page-type gap diagnostics (`/vs/`, `/integrations/`, case-study coverage)
-- [x] Official MCP Registry (`io.github.emirflux/ornitorank`) + PyPI + Glama.ai ecosystem publishing (`v0.2.0` live)
+- [x] Official MCP Registry (`io.github.emirflux/ornitorank`) + PyPI + Glama.ai ecosystem publishing (`v0.2.2`)
 
 ---
 

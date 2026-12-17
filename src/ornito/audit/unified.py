@@ -9,6 +9,8 @@ from urllib.parse import urlparse
 import httpx
 from pydantic import BaseModel, Field
 
+from ornito.security import SSRFError, safe_httpx_get, validate_public_url
+
 from .catalog.extract import detect_platform, page_signals
 from .catalog.fetcher import Fetcher
 from .catalog.models import GapState
@@ -167,11 +169,18 @@ def audit_bundle(
     )
 
 
-def _fetch_optional_text(client: httpx.Client, url: str) -> str | None:
+def _fetch_optional_text(
+    client: httpx.Client,
+    url: str,
+    *,
+    allow_private: bool = False,
+) -> str | None:
     try:
-        resp = client.get(url)
+        resp = safe_httpx_get(client, url, allow_private=allow_private)
         if resp.status_code == 200 and "<html" not in resp.text[:200].lower():
             return resp.text
+    except SSRFError:
+        raise
     except Exception:
         return None
     return None
@@ -183,45 +192,46 @@ def audit_url(
     mode: str = "auto",
     check_ucp: bool = True,
     timeout: int = 15,
+    allow_private: bool = False,
 ) -> UnifiedAuditReport:
     """Fetch a live URL politely and run unified GEO + Catalog audit."""
-    parsed = urlparse(url)
-    if not parsed.scheme:
-        url = f"https://{url}"
-        parsed = urlparse(url)
+    clean_url = validate_public_url(url, allow_private=allow_private)
+    parsed = urlparse(clean_url)
     base = f"{parsed.scheme}://{parsed.netloc}"
 
-    fetcher = Fetcher()
+    fetcher = Fetcher(allow_private=allow_private)
     try:
         fetcher.client.timeout = httpx.Timeout(timeout)
-        res = fetcher.get(url)
+        res = fetcher.get(clean_url)
         if not res.ok:
-            raise RuntimeError(f"Failed to fetch {url}: {res.crawl_status.value} ({res.error or res.status})")
+            raise RuntimeError(f"Failed to fetch {clean_url}: {res.crawl_status.value} ({res.error or res.status})")
         html = res.text
-        final_url = res.final_url or url
+        final_url = res.final_url or clean_url
+        validate_public_url(final_url, allow_private=allow_private)
         sig = page_signals(html)
         if sig["js_shell"]:
             rendered = fetcher.render_js(final_url)
             if rendered.ok and len(rendered.text) > len(html):
                 html = rendered.text
 
-        robots_txt = _fetch_optional_text(fetcher.client, f"{base}/robots.txt")
-        llms_txt = _fetch_optional_text(fetcher.client, f"{base}/llms.txt")
-        sitemap_xml = _fetch_optional_text(fetcher.client, f"{base}/sitemap.xml")
+        final_parsed = urlparse(final_url)
+        final_base = f"{final_parsed.scheme}://{final_parsed.netloc}"
+        robots_txt = _fetch_optional_text(fetcher.client, f"{final_base}/robots.txt", allow_private=allow_private)
+        llms_txt = _fetch_optional_text(fetcher.client, f"{final_base}/llms.txt", allow_private=allow_private)
+        sitemap_xml = _fetch_optional_text(fetcher.client, f"{final_base}/sitemap.xml", allow_private=allow_private)
 
         shopify_prod = None
-        final_parsed = urlparse(final_url)
         if detect_platform(html) == "Shopify" and "/products/" in final_parsed.path:
             handle = final_parsed.path.split("/products/", 1)[1].split("/")[0].split("?")[0]
             if handle:
-                sp_res = fetcher.get(f"{base}/products/{handle}.json")
+                sp_res = fetcher.get(f"{final_base}/products/{handle}.json")
                 if sp_res.ok and sp_res.text.lstrip().startswith("{"):
                     try:
                         shopify_prod = json.loads(sp_res.text).get("product")
                     except Exception:
                         shopify_prod = None
 
-        ucp_data = check_ucp_opportunity(fetcher, base) if check_ucp else None
+        ucp_data = check_ucp_opportunity(fetcher, final_base) if check_ucp else None
         return audit_bundle(
             final_url,
             html,

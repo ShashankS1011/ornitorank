@@ -2,6 +2,13 @@
 
 All notable changes to `ornitorank` are documented in this file.
 
+## [0.2.2] - 2026-12-18
+
+### Added & Fixed
+- **10,500-Domain Benchmark Parity (`benchmarks/state-of-ai-search-2026/`):** Committed the full `10,500`-record `dataset.json` (`4,590` HTTP 200 reachable, `84.7` mean score), `dataset.csv`, and matching `REPORT.md` so every number in `README.md`, `README.pypi.md`, and `CITATION.cff` is 100% reproducible from repo data.
+- **SSRF Protection Across All URL Fetchers (`ornito.security`):** Added `validate_public_url()` and `safe_httpx_get()` enforcing HTTP/HTTPS-only schemes, blocking private/loopback/link-local/metadata IPs (including IPv4-mapped IPv6 and DNS rebinding), validating every redirect hop (`max_redirects=5`), and filtering Playwright subresources. Added opt-in CLI `--allow-private` flag for local dev testing plus 17 SSRF tests (`tests/test_security_ssrf.py`).
+- **MCP Security & Supply-Chain Hardening:** Aligned `server.json` / `CITATION.cff` / `pyproject.toml` to `0.2.2`, pinned upper-bound dependency versions, added CI `pip-audit` scanning, added verifiable test-to-claim proof matrix + MCP permission boundaries in `README.md` and `SECURITY.md`, removed internal plan docs, and cleaned unused imports.
+
 ## [0.2.1] - 2026-12-17
 
 ### Added

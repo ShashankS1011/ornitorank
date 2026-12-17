@@ -19,5 +19,18 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install package and test dependencies
         run: pip install -e ".[dev]"
-      - name: Run pytest
+      - name: Run pytest (74 tests)
         run: pytest -v
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check dependencies & run pip-audit
+        run: |
+          pip install -e . pip-audit
+          pip check
+          pip-audit

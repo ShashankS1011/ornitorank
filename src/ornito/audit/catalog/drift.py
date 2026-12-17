@@ -14,7 +14,6 @@ import json
 import sqlite3
 from typing import Any
 
-from . import db
 from .models import Severity, ValidationFinding, utc_now_iso
 from .normalizers import normalize_url
 from .pipeline import analyze_pdp

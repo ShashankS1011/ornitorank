@@ -39,16 +39,20 @@ from ornito.telemetry import classify_ai_referral, classify_bot, generate_teleme
 from ornito.visibility.engine import process_and_persist
 
 
-def _run_audit_target(target: str, mode: str) -> UnifiedAuditReport:
+def _run_audit_target(target: str, mode: str, *, allow_private: bool = False) -> UnifiedAuditReport:
     path = Path(target)
     if path.exists() and path.is_file():
         html = path.read_text(encoding="utf-8", errors="replace")
         return audit_bundle(f"https://example.com/{path.name}", html, mode=mode)
-    return audit_url(target, mode=mode)
+    return audit_url(target, mode=mode, allow_private=allow_private)
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
-    report = _run_audit_target(args.target, args.mode)
+    report = _run_audit_target(
+        args.target,
+        args.mode,
+        allow_private=bool(getattr(args, "allow_private", False)),
+    )
 
     if args.markdown:
         Path(args.markdown).write_text(render_markdown_report(report), encoding="utf-8")
@@ -85,7 +89,11 @@ def _cmd_fix(args: argparse.Namespace) -> int:
             return 2
 
     if framework:
-        report = _run_audit_target(args.target, mode="auto")
+        report = _run_audit_target(
+            args.target,
+            mode="auto",
+            allow_private=bool(getattr(args, "allow_private", False)),
+        )
         bundle = compile_framework_fix(
             report,
             framework=framework,
@@ -118,7 +126,10 @@ def _cmd_fix(args: argparse.Namespace) -> int:
         jsonld_after = pdp.fix.jsonld_after
         csv_text = render_csv_string(pdp.fix)
     else:
-        res = fetch_and_analyze_url(args.target)
+        res = fetch_and_analyze_url(
+            args.target,
+            allow_private=bool(getattr(args, "allow_private", False)),
+        )
         if not res.get("ok"):
             print(json.dumps(res, indent=2))
             return 1
@@ -339,9 +350,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit.add_argument("--html", help="Write self-contained HTML report to path")
     p_audit.add_argument("--badge", help="Write SVG score badge to path")
     p_audit.add_argument("--fail-under", type=int, default=None, help="Exit with code 2 if score < N (CI gate)")
+    p_audit.add_argument(
+        "--allow-private",
+        action="store_true",
+        help="Allow auditing localhost or private/internal IP targets (disabled by default for SSRF safety)",
+    )
 
     p_fix = sub.add_parser("fix", help="Compile zero-hallucination Product/ProductGroup JSON-LD or framework patch")
     p_fix.add_argument("target", help="URL or local HTML file path")
+    p_fix.add_argument(
+        "--allow-private",
+        action="store_true",
+        help="Allow fetching localhost or private/internal IP targets during local development",
+    )
     p_fix.add_argument(
         "--framework",
         "--target-framework",

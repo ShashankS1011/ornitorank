@@ -12,7 +12,6 @@ import hashlib
 import json
 import re
 from typing import Any
-from urllib.parse import urlparse
 
 import chompjs
 import extruct
@@ -26,7 +25,6 @@ from .models import (
     MultiSourceExtractionBundle,
     SourceProductRecord,
     SourceType,
-    utc_now_iso,
 )
 from .normalizers import (
     is_valid_absolute_image_url,

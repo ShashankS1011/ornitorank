@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you cite OrnitoRank or the 10,500-Domain State of AI Search Readiness 2026 dataset, please cite it using the metadata below."
 title: "OrnitoRank: Deterministic AI Search Intelligence & State of AI Search Readiness 2026 (10,500-Domain Benchmark)"
-version: "0.2.0"
-date-released: "2026-12-16"
+version: "0.2.2"
+date-released: "2026-12-18"
 license: "MIT"
 url: "https://ornitorank.me"
 repository-code: "https://github.com/emirflux/ornitorank"
