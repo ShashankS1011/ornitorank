@@ -212,13 +212,14 @@ steps:
 
 ### Built an App with Cursor / Claude Code? Fix AI Search in 1 Prompt
 
-If you vibe-coded your app and want ChatGPT, Perplexity, and Claude to recommend it cleanly, install `ornitorank` and drop this 1 prompt into Cursor, Claude Code, or Antigravity:
+If you vibe-coded your app and want ChatGPT, Perplexity, and Claude to recommend it cleanly, connect the **zero-install `uvx` MCP server** and drop this 1 prompt into Cursor, Claude Code, or Antigravity:
 
 ```json
 {
   "mcpServers": {
     "ornitorank": {
-      "command": "ornito-mcp"
+      "command": "uvx",
+      "args": ["--from", "ornitorank", "ornito-mcp"]
     }
   }
 }
@@ -226,6 +227,21 @@ If you vibe-coded your app and want ChatGPT, Perplexity, and Claude to recommend
 
 > **Copy-paste prompt:**  
 > `Use ornito-mcp to audit https://my-app.com, explain every point deduction, compile zero-hallucination JSON-LD and robots.txt fixes for my framework, and add an OrnitoRank --fail-under 80 GitHub Action.`
+
+#### Install All 5 Agent Skills (1 Command)
+
+Compatible with **Claude Code, Cursor, Codex, Windsurf, and Antigravity**:
+
+```bash
+npx skills add emirflux/ornitorank
+```
+
+Included skills under `skills/`:
+- `ornito-audit` — 100-pt deterministic AI Search & Catalog audit (`OAI-SearchBot` ≠ `GPTBot`)
+- `ornito-fixers` — Auto-detect Next.js, Shopify, WordPress, or ikas and compile zero-hallucination patches
+- `ornito-telemetry` — Zero-cookie Next.js Edge Middleware & Cloudflare Worker bot/referral tracking
+- `ornito-visibility` — Share of Model Voice (SOMV) & Citation Gap tracking across AI engines
+- `ornito-self-driving` — 4-step GSC + GEO rolling draft loop with 14-day rollback watch
 
 ### Add Your Verified AI Search Badge to Your README
 
