@@ -4,30 +4,54 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/emirflux/ornitorank/main/assets/ornitorank-logo-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/emirflux/ornitorank/main/assets/ornitorank-logo-light.png" />
-    <img alt="OrnitoRank — AI Search Intelligence" src="https://raw.githubusercontent.com/emirflux/ornitorank/main/assets/ornitorank-logo-light.png" width="320" />
+    <img alt="OrnitoRank — AI Search Intelligence" src="https://raw.githubusercontent.com/emirflux/ornitorank/main/assets/ornitorank-logo-light.png" width="260" />
   </picture>
 </a>
 
-### Lighthouse for AI Search — Deterministic GEO/SEO CI Gate, Zero-Hallucination Schema Compiler & 9-Tool MCP Server
+### Make ChatGPT, Perplexity, Claude & Google AI Actually Find, Read, and Cite Your Site
 
-**Catch blocked `OAI-SearchBot` rules, stripped JSON-LD, and AI crawler regressions in CI/CD, Claude Code, and Cursor — before they hit production.**
+**One command audits live AI search bots (`OAI-SearchBot` ≠ `GPTBot`), generates drop-in Next.js / Shopify / WordPress / ikas fix files, and tracks real `chatgpt.com` traffic — MIT open-source CLI, GitHub Action & 9-tool MCP server.**
+
+Reproducible benchmark of **10,344 domains** (**4,573** reachable): **53.1%** lack core Entity JSON-LD and only **24.1%** publish `/llms.txt`.
 
 [![CI](https://github.com/emirflux/ornitorank/actions/workflows/ci.yml/badge.svg)](https://github.com/emirflux/ornitorank/actions/workflows/ci.yml)
-[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-AI%20Search%20CI%20Gate-6d38f5?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ornitorank-ai-search-ci-gate)
 [![PyPI](https://img.shields.io/pypi/v/ornitorank?color=6d38f5)](https://pypi.org/project/ornitorank/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6d38f5.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Release v0.2.2](https://img.shields.io/badge/Release-v0.2.2-0f0d24.svg)](https://github.com/emirflux/ornitorank/releases)
 [![MCP 9 Tools](https://img.shields.io/badge/MCP-9%20Tools%20(stdio)-10B981.svg)](server.json)
 [![Glama MCP](https://glama.ai/mcp/servers/emirflux/ornitorank/badge)](https://glama.ai/mcp/servers/emirflux/ornitorank)
 [![10.3K Benchmark](https://img.shields.io/badge/Audited-10%2C344%20Domains-0284c7.svg)](benchmarks/state-of-ai-search-2026/REPORT.md)
-[![OrnitoRank Score](https://ornitorank.me/api/badge/ornitorank.me)](https://ornitorank.me/brand/ornitorank.me)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-AI%20Search%20CI%20Gate-6d38f5?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ornitorank-ai-search-ci-gate)
 
-[Demo](#-product-demo) · [Who Is It For](#-who-is-ornitorank-for) · [Why OrnitoRank](#-why-ornitorank) · [Architecture](#-architecture) · [10.3K Benchmark](#-state-of-ai-search-readiness-2026-10344-brand-benchmark) · [Quick Start](#-quick-start) · [Proof & Security](#-verifiable-proof-test-suite--mcp-security) · [Roadmap](#-roadmap)
+[Try in 10s](#-try-it-in-10-seconds-zero-setup) · [Demo](#-product-demo) · [Who Is It For](#-who-is-ornitorank-for) · [10.3K Benchmark](#-state-of-ai-search-readiness-2026-10344-brand-benchmark) · [Quick Start](#-quick-start) · [Proof & Security](#-verifiable-proof-test-suite--mcp-security)
 
-<br />
+</div>
 
-<a href="https://ornitorank.me" id="product-demo">
+---
+
+## Try It in 10 Seconds (Zero Setup)
+
+```bash
+# 1. Audit any live URL (no install required via uvx, or: pip install ornitorank)
+$ uvx --from ornitorank ornito audit https://ornitorank.me
+OrnitoRank Audit | https://ornitorank.me/ | Score: 100/100 (A) | Mode: geo | Findings: 0
+
+# 2. Generate ready-to-commit Next.js / Shopify / WordPress / ikas fix files (zero hallucination)
+$ uvx --from ornitorank ornito fix examples/sample_product.html --framework nextjs
+OrnitoRank Fix (nextjs) | example.com | Files: 3 | Zero-Hallucination: True
+  - src/components/ornito-jsonld.tsx: Drop-in Server/Client component emitting XSS-safe, zero-hallucination JSON-LD.
+  - src/app/robots.ts: Next.js App Router robots metadata allowing live AI search bots explicitly.
+  - public/llms.txt: Verified root /llms.txt index for coding & research AI agents.
+
+# 3. Detect real human traffic arriving from ChatGPT, Perplexity & Claude
+$ uvx --from ornitorank ornito telemetry referral "https://chatgpt.com/?q=best+geo+tool"
+ChatGPT (vendor=OpenAI, via=referer, ai_ref=True)
+```
+
+Using **Cursor** or **Claude Code**? Connect the **9-tool MCP server** with `uvx --from ornitorank ornito-mcp` or try live in your browser at **[ornitorank.me](https://ornitorank.me)**.
+
+<div align="center" id="product-demo">
+
+<a href="https://ornitorank.me">
   <img src="https://raw.githubusercontent.com/emirflux/ornitorank/main/assets/social-preview.png" alt="OrnitoRank AI Search Intelligence Demo" width="860" />
 </a>
 
@@ -263,7 +287,7 @@ ornito loop watch --db .ornito/loop.db --register --draft-id weekly-001 --url ht
 <details>
 <summary><strong>4. Connect the 9-Tool MCP Server & Agent Skills (Claude Code, Cursor, Antigravity, Codex)</strong></summary>
 
-Add OrnitoRank to your MCP client configuration (or run `uvx ornitorank` via `server.json`):
+Add OrnitoRank to your MCP client configuration (or run `uvx --from ornitorank ornito-mcp` via `server.json`):
 
 ```json
 {
