@@ -239,3 +239,10 @@ def test_complete_opengraph_and_llms_full_txt_detected():
     assert "MISSING_HTML_LANG" not in codes
     assert "MISSING_OPENGRAPH" not in codes
     assert "EMPTY_LLMS_TXT" not in codes
+
+
+def test_catalog_user_agent_url_not_polluted_by_semicolon():
+    from ornito.audit.catalog.config import USER_AGENT
+
+    assert "/bot;" not in USER_AGENT
+    assert "+https://ornitorank.me/bot " in USER_AGENT

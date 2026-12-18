@@ -9,7 +9,7 @@ DB_PATH = ROOT / "ornito.db"
 OUT_DIR = ROOT / "out"
 
 CONTACT = os.environ.get("ORNITO_CONTACT", "hello@ornitorank.me")
-USER_AGENT = f"OrnitoBot/1.0 (+https://ornitorank.me/bot; mailto:{CONTACT})"
+USER_AGENT = f"OrnitoBot/1.0 (+https://ornitorank.me/bot ; mailto:{CONTACT})"
 ROBOTS_TOKEN = "OrnitoBot"
 
 GLOBAL_MIN_INTERVAL_S = 1.2
