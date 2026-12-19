@@ -49,3 +49,50 @@ def test_render_markdown_and_html_reports_are_safe_and_complete():
     assert "ornitorank.me" in html_out
     assert "https://cdn." not in html_out
     assert "<script>alert(1)</script>" not in html_out
+
+
+def test_render_sarif_report_schema_and_cli_flag(tmp_path):
+    import json
+    from ornito.cli import main
+    from ornito.reports.renderer import render_sarif_report
+
+    html_input = """<!doctype html>
+<html>
+<head>
+  <title>Sample Site</title>
+</head>
+<body><h1>Sample</h1></body>
+</html>"""
+    report = audit_bundle(
+        "https://shop.example.com/sample",
+        html_input,
+        robots_txt="User-agent: OAI-SearchBot\nDisallow: /",
+    )
+
+    sarif_str = render_sarif_report(report)
+    doc = json.loads(sarif_str)
+
+    assert doc["version"] == "2.1.0"
+    assert doc["$schema"] == "https://json.schemastore.org/sarif-2.1.0.json"
+    assert len(doc["runs"]) == 1
+    driver = doc["runs"][0]["tool"]["driver"]
+    assert driver["name"] == "OrnitoRank"
+    assert len(driver["rules"]) > 0
+
+    results = doc["runs"][0]["results"]
+    assert len(results) > 0
+    first_res = results[0]
+    assert "ruleId" in first_res
+    assert first_res["level"] in ("error", "warning", "note")
+    assert "locations" in first_res
+
+    # Test CLI --sarif flag
+    sample_html = tmp_path / "sample.html"
+    sample_html.write_text(html_input, encoding="utf-8")
+    sarif_out = tmp_path / "report.sarif"
+
+    ret = main(["audit", str(sample_html), "--sarif", str(sarif_out)])
+    assert ret == 0
+    assert sarif_out.is_file()
+    cli_doc = json.loads(sarif_out.read_text(encoding="utf-8"))
+    assert cli_doc["version"] == "2.1.0"

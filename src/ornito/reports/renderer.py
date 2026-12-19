@@ -235,3 +235,81 @@ def render_html_report(report: UnifiedAuditReport) -> str:
   </div>
 </body>
 </html>"""
+
+
+def render_sarif_report(report: UnifiedAuditReport) -> str:
+    """Render audit findings into SARIF v2.1.0 JSON format for GitHub Code Scanning alerts."""
+    from ornito import __version__
+
+    rules_map: dict[str, dict[str, Any]] = {}
+    results: list[dict[str, Any]] = []
+
+    sev_level_map = {
+        "ERROR": "error",
+        "WARNING": "warning",
+        "INFO": "note",
+    }
+
+    target_uri = report.url if not report.url.startswith("https://example.com/") else "index.html"
+
+    for finding in report.top_findings:
+        code = str(finding.get("code", "UNKNOWN_FINDING"))
+        sev = str(finding.get("severity", "WARNING")).upper()
+        level = sev_level_map.get(sev, "warning")
+        msg = str(finding.get("message", ""))
+        rec = str(finding.get("recommendation", ""))
+
+        if code not in rules_map:
+            rules_map[code] = {
+                "id": code,
+                "name": code.replace("_", " ").title().replace(" ", ""),
+                "shortDescription": {"text": msg},
+                "fullDescription": {"text": f"{msg}. Fix: {rec}"},
+                "defaultConfiguration": {"level": level},
+                "helpUri": "https://ornitorank.me",
+            }
+
+        file_uri = (
+            "public/robots.txt"
+            if "BOT" in code or "ROBOTS" in code
+            else ("public/llms.txt" if "LLMS" in code else target_uri)
+        )
+
+        results.append(
+            {
+                "ruleId": code,
+                "level": level,
+                "message": {
+                    "text": f"{code}: {msg}\nRecommendation: {rec}"
+                },
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {
+                                "uri": file_uri,
+                            }
+                        }
+                    }
+                ],
+            }
+        )
+
+    sarif_doc = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "OrnitoRank",
+                        "version": __version__,
+                        "informationUri": "https://ornitorank.me",
+                        "rules": list(rules_map.values()),
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+
+    return json.dumps(sarif_doc, indent=2, ensure_ascii=False)
