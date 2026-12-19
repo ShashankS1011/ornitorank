@@ -371,9 +371,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--framework",
         "--target-framework",
         dest="framework",
-        choices=["nextjs", "shopify", "wordpress", "ikas"],
+        choices=["nextjs", "shopify", "wordpress", "ikas", "astro", "remix"],
         default=None,
-        help="Generate framework-specific patch bundle (Next.js, Shopify, WordPress, ikas)",
+        help="Generate framework-specific patch bundle (Next.js, Shopify, WordPress, ikas, Astro, Remix)",
     )
     p_fix.add_argument("--out-dir", default=None, help="Directory to write multi-file framework patch bundle")
     p_fix.add_argument("--repo-dir", default=None, help="Auto-detect framework inside local repo and write patch bundle")

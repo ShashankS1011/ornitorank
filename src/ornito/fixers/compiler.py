@@ -461,6 +461,111 @@ def _ikas_files(
     return files, steps
 
 
+def _astro_files(
+    *,
+    report: UnifiedAuditReport,
+    domain: str,
+    brand_name: str,
+    block_training_bots: bool,
+) -> tuple[list[PatchFile], list[str]]:
+    schema_obj = _build_verified_schema_graph(report, domain=domain, brand_name=brand_name)
+    schema_literal = _safe_json_for_script(schema_obj)
+
+    astro_component = f'''---
+// OrnitoRank Verified GEO Schema Component for Astro
+const schemaObj = {schema_literal};
+---
+<script type="application/ld+json" set:html={{JSON.stringify(schemaObj)}} />
+'''
+
+    llms_txt = _build_llms_txt(brand_name=brand_name, domain=domain, report=report)
+    robots_txt = _build_robots_txt(block_training_bots)
+
+    files = [
+        PatchFile(
+            path="src/components/OrnitoJsonLd.astro",
+            language="astro",
+            description="Drop-in Astro component emitting XSS-safe, zero-hallucination JSON-LD.",
+            content=astro_component,
+        ),
+        PatchFile(
+            path="public/robots.txt",
+            language="text",
+            description="Root robots.txt explicitly allowing live AI search bots.",
+            content=robots_txt,
+        ),
+        PatchFile(
+            path="public/llms.txt",
+            language="markdown",
+            description="Verified root /llms.txt index for coding & research AI agents.",
+            content=llms_txt,
+        ),
+    ]
+    steps = [
+        "1. Import `<OrnitoJsonLd />` inside `src/layouts/Layout.astro` or `src/pages/index.astro` in `<head>`.",
+        "2. Place `public/robots.txt` and `public/llms.txt` in your Astro `public/` directory.",
+        f"3. Verify live schema & AI search readiness with `ornito audit https://{domain}`.",
+    ]
+    return files, steps
+
+
+def _remix_files(
+    *,
+    report: UnifiedAuditReport,
+    domain: str,
+    brand_name: str,
+    block_training_bots: bool,
+) -> tuple[list[PatchFile], list[str]]:
+    schema_obj = _build_verified_schema_graph(report, domain=domain, brand_name=brand_name)
+    schema_literal = _safe_json_for_script(schema_obj)
+
+    jsonld_tsx = f'''import React from "react";
+
+const VERIFIED_SCHEMA = {schema_literal};
+
+export function OrnitoJsonLd() {{
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{{{
+        __html: JSON.stringify(VERIFIED_SCHEMA).replace(/</g, "\\\\u003c"),
+      }}}}
+    />
+  );
+}}
+'''
+
+    llms_txt = _build_llms_txt(brand_name=brand_name, domain=domain, report=report)
+    robots_txt = _build_robots_txt(block_training_bots)
+
+    files = [
+        PatchFile(
+            path="app/components/OrnitoJsonLd.tsx",
+            language="tsx",
+            description="Drop-in Remix component emitting XSS-safe, zero-hallucination JSON-LD.",
+            content=jsonld_tsx,
+        ),
+        PatchFile(
+            path="public/robots.txt",
+            language="text",
+            description="Root robots.txt explicitly allowing live AI search bots.",
+            content=robots_txt,
+        ),
+        PatchFile(
+            path="public/llms.txt",
+            language="markdown",
+            description="Verified root /llms.txt index for coding & research AI agents.",
+            content=llms_txt,
+        ),
+    ]
+    steps = [
+        "1. Import `<OrnitoJsonLd />` inside `app/root.tsx` inside `<head>` or top of `<body>`.",
+        "2. Place `public/robots.txt` and `public/llms.txt` in your Remix `public/` directory.",
+        f"3. Verify live schema & AI search readiness with `ornito audit https://{domain}`.",
+    ]
+    return files, steps
+
+
 def compile_framework_fix(
     report: UnifiedAuditReport,
     *,
@@ -496,6 +601,20 @@ def compile_framework_fix(
         )
     elif framework == "ikas":
         files, steps = _ikas_files(
+            report=report,
+            domain=domain,
+            brand_name=resolved_name,
+            block_training_bots=block_training_bots,
+        )
+    elif framework == "astro":
+        files, steps = _astro_files(
+            report=report,
+            domain=domain,
+            brand_name=resolved_name,
+            block_training_bots=block_training_bots,
+        )
+    elif framework == "remix":
+        files, steps = _remix_files(
             report=report,
             domain=domain,
             brand_name=resolved_name,
@@ -558,7 +677,7 @@ def write_fix_bundle(bundle: FrameworkFixBundle, out_dir: Path) -> list[Path]:
 
 
 def detect_repo_framework(repo_dir: Path) -> FrameworkTarget | None:
-    """Deterministically detect Next.js, Shopify, WordPress, or ikas inside a local directory."""
+    """Deterministically detect Next.js, Shopify, WordPress, ikas, Astro, or Remix inside a local directory."""
     root = repo_dir.resolve()
     if not root.exists() or not root.is_dir():
         return None
@@ -567,6 +686,16 @@ def detect_repo_framework(repo_dir: Path) -> FrameworkTarget | None:
     for cfg in ("next.config.ts", "next.config.mjs", "next.config.js"):
         if (root / cfg).exists():
             return "nextjs"
+
+    # Astro markers
+    for cfg in ("astro.config.mjs", "astro.config.ts", "astro.config.js"):
+        if (root / cfg).exists():
+            return "astro"
+
+    # Remix markers
+    if (root / "app" / "root.tsx").exists() or (root / "remix.config.js").exists():
+        return "remix"
+
     pkg_json = root / "package.json"
     if pkg_json.exists():
         try:
@@ -574,6 +703,10 @@ def detect_repo_framework(repo_dir: Path) -> FrameworkTarget | None:
             deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
             if "next" in deps:
                 return "nextjs"
+            if "astro" in deps:
+                return "astro"
+            if any(k.startswith("@remix-run/") for k in deps):
+                return "remix"
             if any("ikas" in str(k).lower() for k in deps):
                 return "ikas"
         except Exception:

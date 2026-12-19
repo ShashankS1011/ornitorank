@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-FrameworkTarget = Literal["nextjs", "shopify", "wordpress", "ikas"]
+FrameworkTarget = Literal["nextjs", "shopify", "wordpress", "ikas", "astro", "remix"]
 
 
 class PatchFile(BaseModel):

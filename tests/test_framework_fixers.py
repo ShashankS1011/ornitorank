@@ -32,7 +32,7 @@ SAMPLE_STORE_HTML = """<!doctype html>
 """
 
 
-@pytest.mark.parametrize("framework", ["nextjs", "shopify", "wordpress", "ikas"])
+@pytest.mark.parametrize("framework", ["nextjs", "shopify", "wordpress", "ikas", "astro", "remix"])
 def test_compile_framework_fix_all_targets_zero_hallucination(framework: str):
     report = audit_bundle("https://nordicbottle.example/", SAMPLE_STORE_HTML, mode="auto")
     bundle = compile_framework_fix(
@@ -154,6 +154,16 @@ def test_detect_repo_framework_and_pr_command(tmp_path: Path, capsys):
     wp_dir = tmp_path / "wp_site"
     (wp_dir / "wp-content").mkdir(parents=True)
     assert detect_repo_framework(wp_dir) == "wordpress"
+
+    astro_dir = tmp_path / "astro_site"
+    astro_dir.mkdir()
+    (astro_dir / "astro.config.mjs").write_text("export default {};", encoding="utf-8")
+    assert detect_repo_framework(astro_dir) == "astro"
+
+    remix_dir = tmp_path / "remix_site"
+    (remix_dir / "app").mkdir(parents=True)
+    (remix_dir / "app" / "root.tsx").write_text("export default function App() {}", encoding="utf-8")
+    assert detect_repo_framework(remix_dir) == "remix"
 
     empty_dir = tmp_path / "unknown"
     empty_dir.mkdir()
